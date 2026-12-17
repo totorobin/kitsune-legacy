@@ -12,16 +12,18 @@
     "test:cucumber": "cucumber-js",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run",
+    "build:dictionnaire": "node scripts/build-dictionnaire.mjs",
     "generate-pwa-assets": "pwa-assets-generator --preset minimal-2023 public/k-logo.png"
   },
   "dependencies": {
-    "an-array-of-french-words": "^2.0.0",
-    "vue": "^3.5.17"
+    "vue": "^3.5.17",
+    "workbox-window": "7.3.0"
   },
   "devDependencies": {
     "@badeball/cypress-cucumber-preprocessor": "^18.0.6",
     "@bahmutov/cypress-esbuild-preprocessor": "^2.2.5",
     "@cucumber/cucumber": "^10.3.1",
+    "@langle/fr": "2026.1214.0",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vue/tsconfig": "^0.7.0",
     "cypress": "^13.6.2",

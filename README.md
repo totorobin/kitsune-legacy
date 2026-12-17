@@ -8,9 +8,17 @@ Je n'arrivai pas à installer l'application sur l'ordinateur de mon père (ubunt
 
 ### Le mot le plus long
 
-Sélectionnez « Les lettres », puis choisissez le nombre de voyelles parmi les dix lettres tirées. Vous disposez de 30 secondes pour saisir et valider le mot le plus long possible ; chaque lettre ne peut être utilisée qu'une fois et les accents sont ignorés. Un mot accepté rapporte un point par lettre. La meilleure solution du dictionnaire est affichée à la fin de la manche.
+Sélectionnez « Les lettres », puis choisissez le mode de tirage des dix lettres :
 
-Le jeu utilise la liste libre [an-array-of-french-words](https://github.com/words/an-array-of-french-words) (licence MIT), et non les dictionnaires officiels de l'émission : les mots admis peuvent donc différer. Changer de jeu interrompt la manche de lettres ; une partie de chiffres déjà lancée continue pendant ce temps.
+- **Aléatoire** : choisissez le nombre de voyelles, les lettres sont tirées au hasard ;
+- **Semi-aléatoire** : à chaque tirage, choisissez « Tirer une voyelle » ou « Tirer une consonne » ;
+- **Manuel** : cliquez une lettre de l'alphabet pour l'ajouter au tirage, autant de fois qu'elle figure dans le sac (le compteur `×n` indique combien vous en avez pris). Cliquez une lettre du tirage pour la retirer. Une fois dix lettres choisies, l'alphabet est désactivé ; « Recommencer le tirage » efface la sélection.
+
+Les lettres sont tirées dans un sac (32 voyelles, 59 consonnes) : une tuile tirée n'est plus disponible. Vous disposez de 30 secondes pour former le mot le plus long possible ; les accents sont ignorés. Pendant la manche, chaque lettre disponible est une case cliquable : un clic ajoute la lettre au mot (elle est barrée), un second clic la retire du mot. Au clavier, taper une lettre l'ajoute (son prochain exemplaire libre), Retour arrière retire la dernière lettre, Échap efface le mot et Entrée valide. Chaque lettre ne peut donc être utilisée qu'une fois. « Effacer le mot » retire toutes les lettres du mot. Sur téléphone, les lettres et les boutons ont au moins 44 px de haut pour être touchés du doigt, et le mot occupe toute la largeur de l'écran. Un mot accepté rapporte un point par lettre. La meilleure solution du dictionnaire est affichée à la fin de la manche.
+
+Le dictionnaire est généré par `pnpm build:dictionnaire` à partir du lexique libre [@langle/fr](https://www.npmjs.com/package/@langle/fr) (Wiktionnaire via kaikki.org, licence CC BY-SA 4.0), puis filtré selon les règles de l'émission : pas de noms propres, pas de verbes conjugués (sauf infinitifs et participes), pas de sigles ni de symboles, de 2 à 10 lettres sans trait d'union ni apostrophe. Les pluriels et féminins réguliers sont acceptés. Le filtre s'appuie sur le Wiktionnaire et non sur le Petit Robert ou le Petit Larousse : les mots admis peuvent donc différer des dictionnaires officiels de l'émission. La liste générée est `src/data/mots-fr.txt` ; le filtre est dans `scripts/lib/filtre-dictionnaire.mjs`.
+
+Changer de jeu interrompt la manche de lettres ; une partie de chiffres déjà lancée continue pendant ce temps.
 
 ### Le compte est bon
 

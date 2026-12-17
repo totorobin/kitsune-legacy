@@ -6,7 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   plugins: [vue(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt' : la nouvelle version attend l'accord de l'utilisateur (voir UpdatePrompt.vue)
+      registerType: 'prompt',
       workbox: { maximumFileSizeToCacheInBytes: 10000000 },
       devOptions: {
         enabled: true

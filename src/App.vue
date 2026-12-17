@@ -2,6 +2,7 @@
 import { defineAsyncComponent, ref } from 'vue'
 import GameBoard from './components/GameBoard.vue'
 import AppHeader from './components/AppHeader.vue'
+import UpdatePrompt from './components/UpdatePrompt.vue'
 
 const WordGame = defineAsyncComponent(() => import('./components/WordGame.vue'))
 
@@ -14,8 +15,13 @@ const game = ref<'numbers' | 'letters'>('numbers')
       <button type="button" :aria-pressed="game === 'numbers'" @click="game = 'numbers'">Les chiffres</button>
       <button type="button" :aria-pressed="game === 'letters'" @click="game = 'letters'">Les lettres</button>
     </nav>
-    <GameBoard v-show="game === 'numbers'" :active="game === 'numbers'" />
+    <!-- v-show doit porter sur un élément : GameBoard a une racine fragmentée (slot) qui ignorerait la directive.
+         Le jeu des chiffres reste monté (une partie lancée continue) mais masqué. -->
+    <div v-show="game === 'numbers'">
+      <GameBoard :active="game === 'numbers'" />
+    </div>
     <WordGame v-if="game === 'letters'" />
+    <UpdatePrompt />
 </template>
 
 <style>
@@ -27,6 +33,7 @@ const game = ref<'numbers' | 'letters'>('numbers')
 }
 
 .game-selector button {
+  min-height: 44px;
   padding: 10px 18px;
   cursor: pointer;
   border: 2px solid var(--kitsune-orange);
