@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [vue(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: { maximumFileSizeToCacheInBytes: 10000000 },
       devOptions: {
         enabled: true
       } ,

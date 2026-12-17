@@ -6,6 +6,14 @@ Je n'arrivai pas à installer l'application sur l'ordinateur de mon père (ubunt
 
 ## Règles du jeu
 
+### Le mot le plus long
+
+Sélectionnez « Les lettres », puis choisissez le nombre de voyelles parmi les dix lettres tirées. Vous disposez de 30 secondes pour saisir et valider le mot le plus long possible ; chaque lettre ne peut être utilisée qu'une fois et les accents sont ignorés. Un mot accepté rapporte un point par lettre. La meilleure solution du dictionnaire est affichée à la fin de la manche.
+
+Le jeu utilise la liste libre [an-array-of-french-words](https://github.com/words/an-array-of-french-words) (licence MIT), et non les dictionnaires officiels de l'émission : les mots admis peuvent donc différer. Changer de jeu interrompt la manche de lettres ; une partie de chiffres déjà lancée continue pendant ce temps.
+
+### Le compte est bon
+
 Le but de ce jeu est d'obtenir un nombre (de 101 à 999) à partir d'opérations élémentaires (Addition "+", Soustraction "−", Multiplication "×", Division "÷") sur des entiers naturels, en partant de nombres tirés au hasard (de 1 à 10, 25, 50, 75 et 100). 
 Le jeu comporte vingt-quatre plaques : les nombres de 1 à 10 présents en double exemplaire et les nombres 25, 50, 75 et 100 présents en un seul exemplaire. Sont alors tirées 6 valeurs.
 
