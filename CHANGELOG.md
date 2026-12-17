@@ -1,5 +1,46 @@
 # Journal des modifications (Changelog)
 
+## 2026-12-17
+
+### Requêtes effectuées
+
+1. **Correction de l'affichage exclusif du jeu sélectionné**
+   - Le jeu des chiffres restait affiché sous « Les lettres » : `v-show` était appliqué à `GameBoard`, dont la racine est un slot (fragment) que Vue ignore
+   - La directive porte désormais sur un `div` racine ; le jeu masqué reste monté (une partie de chiffres lancée continue)
+
+2. **Modes de tirage du mot le plus long**
+   - Mode aléatoire (nombre de voyelles), mode semi-aléatoire (voyelle ou consonne à la suite) et mode manuel
+   - Tirage dans un sac : chaque tuile tirée n'est plus disponible
+   - Mode manuel : une case par tuile du sac, désactivée une fois la lettre prise ; « Recommencer le tirage » efface la sélection
+
+3. **Nouveau dictionnaire filtré selon les règles de l'émission**
+   - Remplacement de `an-array-of-french-words` par `@langle/fr` (Wiktionnaire via kaikki.org, CC BY-SA 4.0, 2026-12-14)
+   - Script `pnpm build:dictionnaire` et filtre `scripts/lib/filtre-dictionnaire.mjs` : noms propres, verbes conjugués, sigles et mots composés écartés ; infinitifs et participes acceptés
+   - Liste générée `src/data/mots-fr.txt` (53 011 mots) ; œ et æ normalisés
+
+4. **Invitation à la mise à jour de la PWA**
+   - `registerType` passé de `autoUpdate` à `prompt` : la nouvelle version attend l'accord de l'utilisateur
+   - Composant `UpdatePrompt.vue` : bannière « Une nouvelle version de Kitsune est disponible » avec « Mettre à jour » et « Plus tard »
+   - Vérification de mise à jour toutes les heures, pour une application laissée ouverte
+   - Ajout de `workbox-window` (requis par le module `virtual:pwa-register/vue`)
+
+5. **Mot construit en cliquant les lettres pendant la manche**
+   - Les lettres disponibles sont des cases cliquables : un clic ajoute la lettre au mot et la barre, un second clic la retire
+   - Le champ « Votre mot » est en lecture seule (il ne peut plus diverger des tuiles) ; bouton « Effacer le mot »
+   - Mode manuel : décocher une lettre la rend au tirage (les cases ne sont désactivées qu'une fois dix lettres cochées)
+
+6. **Saisie simplifiée du mode manuel**
+   - Une case par lettre de l'alphabet (26 au lieu de 91 cases, une par tuile du sac) : un clic ajoute la lettre au tirage, et on peut cliquer plusieurs fois sur la même
+   - Le nombre d'exemplaires est limité par le sac (un seul Z, douze E) et par dix lettres au total ; un compteur `×n` indique les lettres déjà prises
+   - Pour retirer une lettre, on clique sur sa tuile dans la rangée « Lettres choisies »
+
+7. **Clavier et affichage mobile du mot le plus long**
+   - Pendant la manche, taper une lettre l'ajoute au mot (son prochain exemplaire libre, comme un clic) ; Retour arrière retire la dernière lettre, Échap efface le mot, Entrée valide
+   - Les touches avec Ctrl, Alt ou Meta et la répétition automatique d'une touche sont ignorées ; à « à » ou « ç » correspondent A et C
+   - Cibles tactiles d'au moins 44 px : modes de tirage, alphabet, tuiles, boutons, sélection des jeux et bannière de mise à jour
+   - Alphabet en grille qui s'adapte à la largeur ; sur téléphone, marges latérales et zone « Votre mot » sur toute la largeur
+   - Relevé à 375 px et 768 px sur l'écran du mot le plus long : aucun débordement horizontal, aucune cible plus petite que 44 px
+
 ## 2025-06-30
 
 ### Requêtes effectuées

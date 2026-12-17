@@ -15,6 +15,8 @@ import ManualGameSetup from './ManualGameSetup.vue';
 import {useGameStore} from "../stores/gameStore";
 import KeyboardCatcher from "./KeyboardCatcher.vue";
 
+defineProps<{ active: boolean }>();
+
 // Types pour les modes de jeu
 type GameMode = 'auto' | 'manual';
 
@@ -90,7 +92,7 @@ const handleTileClick = (tile: Tile) => {
 </script>
 
 <template>
-  <KeyboardCatcher :tiles="tiles" @tile-click="selectTile" @operator-click="handleOperatorInput" v-slot="slotProps" >
+  <KeyboardCatcher :tiles="tiles" :active="active" @tile-click="selectTile" @operator-click="handleOperatorInput" v-slot="slotProps" >
   <div class="game-board">
     <GameHeader 
       v-if="state !== GameStates.NOT_STARTED"

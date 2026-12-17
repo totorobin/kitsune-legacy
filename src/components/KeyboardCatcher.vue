@@ -4,6 +4,7 @@ import { type Tile} from "../types/game";
 
 const props = defineProps<{
   tiles: Tile[];
+  active: boolean;
 }>()
 
 const emit = defineEmits<{
@@ -34,6 +35,7 @@ onUnmounted(() => {
 const currentNumber = ref<string>('');
 // Gestionnaire d'événements pour les touches du clavier
 const handleKeydown = (event: KeyboardEvent) => {
+  if (!props.active || (event.target instanceof HTMLElement && (event.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)))) return;
 
   console.log(`key : ${event.key} current number : ${currentNumber.value}`)
   // Gestion des touches numériques (1-9, 0)
