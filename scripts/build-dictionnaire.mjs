@@ -1,16 +1,18 @@
 // Génère src/data/mots-fr.txt à partir de Lexique 3 (CC BY-SA 4.0, http://www.lexique.org), filtré selon les
-// règles du jeu « Le mot le plus long ». Les noms propres viennent de la liste de @langle/fr (Wiktionnaire, CC BY-SA 4.0).
+// règles du jeu « Le mot le plus long ». Les noms propres et les mots courants viennent de @langle/fr
+// (Wiktionnaire, CC BY-SA 4.0) ; les sigles écartés à la main sont dans scripts/lib/rejets-dictionnaire.mjs.
 // Usage : pnpm build:dictionnaire [chemin/vers/Lexique383.tsv]
 // Par défaut, le fichier attendu est dictionnaire-source/Lexique383.tsv (dossier ignoré par git).
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {construireDictionnaire} from './lib/filtre-dictionnaire.mjs';
+import {construireDictionnaire, motsCommuns} from './lib/filtre-dictionnaire.mjs';
+import {ACCEPTIONS, REJETS} from './lib/rejets-dictionnaire.mjs';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lexique = path.resolve(process.argv[2] ?? path.join(racine, 'dictionnaire-source', 'Lexique383.tsv'));
 const sortie = path.join(racine, 'src', 'data', 'mots-fr.txt');
-const fichierNoms = path.join(racine, 'node_modules', '@langle', 'fr', 'names.json');
+const dossierLangle = path.join(racine, 'node_modules', '@langle', 'fr');
 
 if (!fs.existsSync(lexique)) {
     console.error(`Lexique 3 introuvable : ${lexique}\nTéléchargez Lexique383.zip sur http://www.lexique.org et extrayez Lexique383.tsv.`);
@@ -32,9 +34,14 @@ const entrees = lignes.filter(Boolean).map(ligne => {
     return {ortho: champs[iOrtho], cgram: champs[iCgram], infover: champs[iInfover]};
 });
 
+const lireJson = nom => JSON.parse(fs.readFileSync(path.join(dossierLangle, nom), 'utf8'));
+
 const mots = construireDictionnaire({
     lignes: entrees,
-    noms: JSON.parse(fs.readFileSync(fichierNoms, 'utf8')),
+    noms: lireJson('names.json'),
+    communs: motsCommuns(lireJson('pos.json')),
+    rejets: REJETS,
+    acceptions: ACCEPTIONS,
 });
 
 fs.mkdirSync(path.dirname(sortie), {recursive: true});

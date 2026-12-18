@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {construireDictionnaire, normaliser} from '../../scripts/lib/filtre-dictionnaire.mjs';
+import {construireDictionnaire, motsCommuns, normaliser} from '../../scripts/lib/filtre-dictionnaire.mjs';
 import {DICTIONNAIRE, DICTIONNAIRE_MOTS} from '../../src/utils/dictionnaire';
 
 describe('filtre du dictionnaire du mot le plus long', () => {
@@ -73,6 +73,52 @@ describe('filtre du dictionnaire du mot le plus long', () => {
         expect(mots).toEqual(['ABEILLE', 'ROSE']);
     });
 
+    it('garde un nom commun qui est aussi un nom de famille, mais pas un prénom ni un lieu', () => {
+        const mots = construireDictionnaire({
+            lignes: [
+                {ortho: 'maison', cgram: 'NOM'},
+                {ortho: 'poisson', cgram: 'NOM'},
+                {ortho: 'marie', cgram: 'NOM'},
+                {ortho: 'paris', cgram: 'NOM'},
+            ],
+            noms: {maison: 's', poisson: 's', marie: 'g', paris: 'pxsc'},
+            communs: new Set(['maison', 'poisson', 'marie']),
+        });
+        expect(mots).toEqual(['MAISON', 'POISSON']);
+    });
+
+    it('garde un mot courant qui est aussi un prénom si la liste des acceptions le demande', () => {
+        const mots = construireDictionnaire({
+            lignes: [
+                {ortho: 'fleur', cgram: 'NOM'},
+                {ortho: 'claude', cgram: 'NOM'},
+            ],
+            noms: {fleur: 'g', claude: 'gsc'},
+            communs: new Set(['fleur', 'claude']),
+            acceptions: new Set(['fleur']),
+        });
+        expect(mots).toEqual(['FLEUR']);
+    });
+
+    it('écarte les mots sans voyelle, et les mots de la liste de rejets', () => {
+        const mots = construireDictionnaire({
+            lignes: [
+                {ortho: 'mr', cgram: 'NOM'},
+                {ortho: 'cm', cgram: 'NOM'},
+                {ortho: 'by', cgram: 'NOM'},
+                {ortho: 'lynx', cgram: 'NOM'},
+            ],
+            noms: {},
+            rejets: new Set(['by']),
+        });
+        expect(mots).toEqual(['LYNX']);
+    });
+
+    it('repère les mots courants de pos.json, en ignorant les mots sans catégorie courante', () => {
+        const communs = motsCommuns({maison: ['noun', 'adjective'], être: ['verb'], paris: [], symbole: ['symbol']});
+        expect([...communs].sort()).toEqual(['etre', 'maison']);
+    });
+
     it('écarte les symboles, les catégories vides, les mots composés, et ne garde que 2 à 10 lettres', () => {
         const mots = construireDictionnaire({
             lignes: [
@@ -110,5 +156,17 @@ describe('liste de mots intégrée au jeu', () => {
         expect(DICTIONNAIRE_MOTS.has('SONT')).toBe(false);
         expect(DICTIONNAIRE_MOTS.has('PARIS')).toBe(false);
         expect(DICTIONNAIRE_MOTS.has('MR')).toBe(false);
+        expect(DICTIONNAIRE_MOTS.has('CM')).toBe(false);
+        expect(DICTIONNAIRE_MOTS.has('MME')).toBe(false);
+        expect(DICTIONNAIRE_MOTS.has('ADP')).toBe(false);
+        expect(DICTIONNAIRE_MOTS.has('CLAUDE')).toBe(false);
+    });
+
+    it('garde les noms communs que la liste de noms propres contient aussi', () => {
+        expect(DICTIONNAIRE_MOTS.has('MAISON')).toBe(true);
+        expect(DICTIONNAIRE_MOTS.has('POISSON')).toBe(true);
+        expect(DICTIONNAIRE_MOTS.has('LYNX')).toBe(true);
+        expect(DICTIONNAIRE_MOTS.has('FLEUR')).toBe(true);
+        expect(DICTIONNAIRE_MOTS.has('REINE')).toBe(true);
     });
 });

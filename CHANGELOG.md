@@ -29,6 +29,14 @@
    - Liste régénérée : 59 809 mots (54 869 auparavant) ; 16 480 mots nouveaux (infinitifs et participes, comme « abominer ») et 11 540 mots du Wiktionnaire absents de Lexique 3 (rares ou récents, comme « autonomies »), qui ne sont plus acceptés
    - Le fichier `Lexique383.tsv` n'est pas versionné : il se place dans `dictionnaire-source/`
 
+6. **Dictionnaire : noms communs rétablis, sigles écartés**
+   - Un nom commun qui est aussi un nom de famille (« maison », « poisson », « homme ») était écarté ; il est admis, sauf s'il désigne un prénom ou un lieu, ou s'il n'est pas un mot courant du Wiktionnaire (liste de @langle/fr)
+   - Un mot sans voyelle est écarté (« mr », « cm », « pc ») ; « y » compte comme voyelle (« lynx », « thym »)
+   - Liste de rejets `scripts/lib/rejets-dictionnaire.mjs` : sigles, abréviations, anglicismes et noms propres repérés à la main (« mme », « adp », « upgradee »…)
+   - Mots courants qui sont aussi des prénoms admis à la main (liste `ACCEPTIONS` dans `rejets-dictionnaire.mjs`) : « fleur », « reine », « idée », « victoire », « ange »…
+   - Liste régénérée : 60 023 mots (59 809 auparavant) ; 289 mots ajoutés, 75 retirés
+   - Limites : quelques noms de famille restent admis (« bardot », « besson ») ; une soixantaine de mots de ce type restent écartés, faute d'être listés dans `ACCEPTIONS` (prénoms seuls comme « claude » ou « alain »)
+
 ## 2026-12-17
 
 ### Requêtes effectuées
