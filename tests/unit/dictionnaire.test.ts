@@ -34,6 +34,33 @@ describe('filtre du dictionnaire du mot le plus long', () => {
         expect(mots).toEqual(['CHANT', 'CHANTER', 'CHANTS', 'CHEVAL', 'CHEVAUX', 'GRAND', 'GRANDES', 'TOMATE', 'TOMATES']);
     });
 
+    it('accepte le féminin et le pluriel féminin d’un nom ou d’un adjectif, même rattachés au masculin', () => {
+        const mots = construireDictionnaire({
+            lemmes: {renard: ['noun'], renarde: ['noun'], actuel: ['adjective']},
+            formes: {renarde: 'renard', renardes: 'renard', actuelle: 'actuel', actuelles: 'actuel'},
+            noms: {},
+        });
+        expect(mots).toEqual(['ACTUEL', 'ACTUELLE', 'ACTUELLES', 'RENARD', 'RENARDE', 'RENARDES']);
+    });
+
+    it('écarte le féminin et le pluriel féminin d’une forme verbale', () => {
+        const mots = construireDictionnaire({
+            lemmes: {chanter: ['verb'], chant: ['noun']},
+            formes: {chante: 'chanter', chantes: 'chant'},
+            noms: {},
+        });
+        expect(mots).toEqual(['CHANT', 'CHANTER']);
+    });
+
+    it('accepte les pluriels irréguliers de quelques noms', () => {
+        const mots = construireDictionnaire({
+            lemmes: {ciel: ['noun'], monsieur: ['noun']},
+            formes: {},
+            noms: {},
+        });
+        expect(mots).toEqual(['CIEL', 'CIEUX', 'MESSIEURS', 'MONSIEUR']);
+    });
+
     it('accepte les participes passés et présents des verbes, sans accent', () => {
         const mots = construireDictionnaire({
             lemmes: {manger: ['verb']},
@@ -82,6 +109,9 @@ describe('liste de mots intégrée au jeu', () => {
     it('accepte les mots courants et refuse les formes conjuguées et les noms propres', () => {
         expect(DICTIONNAIRE_MOTS.has('ECRIRE')).toBe(true);
         expect(DICTIONNAIRE_MOTS.has('TOMATES')).toBe(true);
+        expect(DICTIONNAIRE_MOTS.has('RENARDES')).toBe(true);
+        expect(DICTIONNAIRE_MOTS.has('ACTUELLE')).toBe(true);
+        expect(DICTIONNAIRE_MOTS.has('CIEUX')).toBe(true);
         expect(DICTIONNAIRE_MOTS.has('SONT')).toBe(false);
         expect(DICTIONNAIRE_MOTS.has('PARIS')).toBe(false);
     });

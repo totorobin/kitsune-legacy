@@ -11,6 +11,11 @@
    - Mobile : mêmes marges et même largeur que les chiffres, sans marges latérales
    - Crédit du dictionnaire (CC BY-SA 4.0) conservé dans le jeu ; les règles de filtrage restent décrites dans le README
 
+2. **Dictionnaire : féminins et pluriels féminins manquants**
+   - Le filtre n'acceptait le féminin pluriel d'un nom qu'en `-s`, `-x` (ex. « renardes » rattaché à « renard » était rejeté) ; les féminins singuliers et pluriels d'un nom ou d'un adjectif sont désormais retenus quand le lexique les rattache au même lemme, sans lien avec un verbe (« chante » reste exclu)
+   - Pluriels irréguliers ajoutés à une liste courte : cieux, aulx, messieurs, mesdames
+   - Liste régénérée : 54 869 mots (+1 858), aucun mot retiré
+
 ## 2026-12-17
 
 ### Requêtes effectuées

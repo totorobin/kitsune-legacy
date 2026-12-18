@@ -13,7 +13,8 @@
 // - pas de noms propres : une forme listée comme nom propre est écartée, sauf si elle existe
 //   aussi comme nom commun, adjectif, verbe... ;
 // - pas de verbes conjugués : un lemme purement verbal n'est retenu qu'à l'infinitif ; une forme
-//   fléchie n'est retenue que si elle est un pluriel ou un féminin régulier d'un nom ou d'un adjectif ;
+//   fléchie n'est retenue que si elle est un pluriel ou un féminin régulier d'un nom ou d'un adjectif,
+//   ou un féminin ou pluriel féminin rattaché au même nom ou adjectif (renarde, renardes, actuelles) ;
 // - pas de sigles, symboles, lettres isolées, affixes ni phrases.
 //
 // Limites : le lexique est issu du Wiktionnaire, pas du Petit Robert ou du Petit Larousse ;
@@ -78,6 +79,36 @@ function estFlexionDe(forme, lemme, categories) {
     return racine !== lemme && forme === `${racine}aux`;
 }
 
+// Pluriels irréguliers qui ne suivent ni radical + s/x ni -aux (liste courte, à compléter au besoin).
+const PLURIELS_IRREGULIERS = {ciel: 'cieux', ail: 'aulx', monsieur: 'messieurs', madame: 'mesdames'};
+
+// Féminins singuliers (en -e) d'un nom ou d'un adjectif, d'après le lexique : renarde → renard,
+// actuelle → actuel, agente → agent. Une forme dont un lemme est verbal (chante → chanter) est écartée.
+// Renvoie, pour chaque féminin normalisé, les lemmes raw auxquels il est rattaché.
+function indexerFemininsSinguliers(lemmes, formes, noms) {
+    const index = new Map();
+    for (const [forme, lemmesDeForme] of Object.entries(formes)) {
+        const singulier = normaliser(forme);
+        if (!singulier.endsWith('e') || noms[forme]) continue;
+        const lemmesAssocies = [lemmesDeForme].flat();
+        if (lemmesAssocies.some(lemme => (lemmes[lemme] ?? []).includes('verb'))) continue;
+        const rattaches = lemmesAssocies.filter(lemme => estNomOuAdjectif(lemmes[lemme]));
+        if (rattaches.length === 0) continue;
+        if (!index.has(singulier)) index.set(singulier, new Set());
+        rattaches.forEach(lemme => index.get(singulier).add(lemme));
+    }
+    return index;
+}
+
+// Pluriel d'un féminin : renardes = renarde + s, actuelles = actuelle + s, quand le singulier
+// féminin est rattaché au même nom ou adjectif que la forme (renardes → renard).
+function estPlurielFeminin(forme, lemmesAssocies, femininsSinguliers) {
+    const normalisee = normaliser(forme);
+    if (!normalisee.endsWith('s')) return false;
+    const lemmesDuFeminin = femininsSinguliers.get(normalisee.slice(0, -1));
+    return lemmesDuFeminin !== undefined && lemmesAssocies.some(lemme => lemmesDuFeminin.has(lemme));
+}
+
 export function construireDictionnaire({lemmes, formes, noms}) {
     const retenus = new Set();
 
@@ -87,17 +118,24 @@ export function construireDictionnaire({lemmes, formes, noms}) {
     }
 
     // 2. Formes fléchies : pluriels et féminins réguliers de noms ou d'adjectifs, participes de verbes
+    const femininsSinguliers = indexerFemininsSinguliers(lemmes, formes, noms);
     for (const [forme, lemmesDeForme] of Object.entries(formes)) {
         if (lemmes[forme]) continue; // déjà décidé à l'étape 1
         if (noms[forme]) continue; // nom propre
         const lemmesAssocies = [lemmesDeForme].flat();
-        const accepte = lemmesAssocies.some(lemme => {
+        // féminin singulier (actuelle, agente) et pluriel féminin (actuelles, agentes) d'un nom ou d'un adjectif
+        const accepte = femininsSinguliers.has(normaliser(forme)) || estPlurielFeminin(forme, lemmesAssocies, femininsSinguliers) || lemmesAssocies.some(lemme => {
             const categories = lemmes[lemme] ?? [];
             const pluriel = estNomOuAdjectif(categories) && estFlexionDe(normaliser(forme), normaliser(lemme), categories);
             const participe = categories.includes('verb') && estParticipeDe(forme, lemme);
             return pluriel || participe;
         });
         if (accepte) retenus.add(normaliser(forme));
+    }
+
+    // 3. Pluriels irréguliers
+    for (const [singulier, pluriel] of Object.entries(PLURIELS_IRREGULIERS)) {
+        if (estNomOuAdjectif(lemmes[singulier])) retenus.add(normaliser(pluriel));
     }
 
     return [...retenus]
