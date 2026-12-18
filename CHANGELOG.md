@@ -16,6 +16,10 @@
    - Pluriels irréguliers ajoutés à une liste courte : cieux, aulx, messieurs, mesdames
    - Liste régénérée : 54 869 mots (+1 858), aucun mot retiré
 
+3. **Meilleurs mots à la fin de la manche**
+   - Le résultat n'affichait que les mots de longueur maximale (un seul mot, parfois) ; il affiche désormais au moins dix mots réalisables, du plus long au plus court, en finissant le groupe de même longueur
+   - Fonction `findBestWords` (remplace `findLongestWords`) ; tests unitaires et test de l'écran sur un tirage en mode manuel
+
 ## 2026-12-17
 
 ### Requêtes effectuées

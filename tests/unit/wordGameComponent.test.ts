@@ -205,6 +205,22 @@ describe('écran du mot le plus long', () => {
         expect(lettres(element).every(button => !button.disabled)).toBe(true);
         app.unmount();
     });
+
+    it('à la fin de la manche, la liste des meilleurs mots en compte au moins dix, du plus long au plus court', async () => {
+        vi.useFakeTimers();
+        const {element, app} = monter();
+        await choisirMode(element, 'Manuel');
+        for (const lettre of ['E', 'R', 'A', 'T', 'I', 'S', 'N', 'O', 'L', 'U']) await cliquerLettre(element, lettre);
+        await cliquer(element, 'Lancer la manche');
+        vi.advanceTimersByTime(30000);
+        await nextTick();
+        const mots = [...element.querySelectorAll('.solution-item')].map(item => item.textContent?.trim() ?? '');
+        expect(mots.length).toBeGreaterThanOrEqual(10);
+        const longueurs = mots.map(mot => mot.length);
+        expect(longueurs).toEqual([...longueurs].sort((a, b) => b - a));
+        expect(element.textContent).toContain('Meilleurs mots');
+        app.unmount();
+    });
 });
 
 describe('écran du mot le plus long : clavier', () => {

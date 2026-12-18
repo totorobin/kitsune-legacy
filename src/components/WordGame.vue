@@ -5,7 +5,7 @@ import {
     type BagTile,
     canFormWord,
     drawLetters,
-    findLongestWords,
+    findBestWords,
     LETTER_COUNT,
     normalizeWord,
     tirerTuile,
@@ -58,7 +58,7 @@ const couleurTemps = computed(() => {
 const afficherRaccourcis = !('ontouchstart' in window || navigator.maxTouchPoints > 0);
 
 const valid = computed(() => canFormWord(answer.value, letters.value) && DICTIONNAIRE_MOTS.has(normalizeWord(answer.value)));
-const solutions = computed(() => phase.value === 'finished' ? findLongestWords(DICTIONNAIRE, letters.value) : []);
+const solutions = computed(() => phase.value === 'finished' ? findBestWords(DICTIONNAIRE, letters.value) : []);
 
 function tirerSemi(voyelle: boolean) {
     const tuile = tirerTuile(disponibles.value, voyelle);
@@ -286,9 +286,9 @@ onUnmounted(() => {
         <p v-if="valid" class="best-result"><strong>Mot accepté :</strong> {{ normalizeWord(answer) }} — {{ normalizeWord(answer).length }} points.</p>
         <p v-else class="best-result"><strong>Mot non accepté :</strong> vérifiez le tirage et le dictionnaire.</p>
         <template v-if="solutions.length">
-          <p><strong>Meilleur{{ solutions.length > 1 ? 's' : '' }} mot{{ solutions.length > 1 ? 's' : '' }}</strong> ({{ solutions[0]?.length }} lettres) :</p>
+          <p><strong>Meilleurs mots</strong> (les plus longs d'abord) :</p>
           <div class="solution-items">
-            <div v-for="(mot, index) in solutions" :key="index" class="solution-item">{{ mot }}</div>
+            <div v-for="mot in solutions" :key="mot" class="solution-item">{{ mot }}</div>
           </div>
         </template>
         <p v-else>Aucun mot trouvé dans le dictionnaire pour ce tirage.</p>

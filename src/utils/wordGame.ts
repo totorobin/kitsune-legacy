@@ -56,17 +56,24 @@ export function drawLetters(vowelCount: number, random = Math.random): string[] 
     return tirees.map(tuile => tuile.letter);
 }
 
-export function findLongestWords(words: readonly string[], letters: string[]): string[] {
-    let longest = 0;
-    const results: string[] = [];
+// Meilleurs mots : les plus longs d'abord, puis par ordre alphabétique, sans doublon.
+// La liste compte au moins `minimum` mots si le dictionnaire en offre autant : après ce seuil,
+// elle n'accepte que des mots de même longueur que le dernier, pour ne pas couper un groupe.
+export const BEST_WORDS_MINIMUM = 10;
+
+export function findBestWords(words: readonly string[], letters: string[], minimum = BEST_WORDS_MINIMUM): string[] {
+    const realisables = new Set<string>();
     for (const word of words) {
         const normalized = normalizeWord(word);
-        if (normalized.length < longest || normalized.length > letters.length || !canFormWord(normalized, letters)) continue;
-        if (normalized.length > longest) {
-            longest = normalized.length;
-            results.length = 0;
-        }
-        if (!results.includes(normalized)) results.push(normalized);
+        if (normalized.length > letters.length || !canFormWord(normalized, letters)) continue;
+        realisables.add(normalized);
     }
-    return results.sort();
+    const classes = [...realisables].sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0));
+    const resultat: string[] = [];
+    for (const mot of classes) {
+        const dernier = resultat[resultat.length - 1];
+        if (resultat.length >= minimum && dernier !== undefined && mot.length < dernier.length) break;
+        resultat.push(mot);
+    }
+    return resultat;
 }

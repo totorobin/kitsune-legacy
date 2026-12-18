@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {BAG, canFormWord, drawLetters, findLongestWords, normalizeWord, tirerTuile} from '../../src/utils/wordGame';
+import {DICTIONNAIRE} from '../../src/utils/dictionnaire';
+import {BAG, canFormWord, drawLetters, findBestWords, normalizeWord, tirerTuile} from '../../src/utils/wordGame';
 
 describe('le mot le plus long', () => {
     it('ignore les accents et les ligatures, et respecte le nombre de lettres disponibles', () => {
@@ -29,9 +30,25 @@ describe('le mot le plus long', () => {
         expect(drawLetters(20, () => 0)).toHaveLength(10);
     });
 
-    it('retourne uniquement les mots les plus longs réalisables, sans doublons', () => {
-        expect(findLongestWords(['été', 'ete', 'étéé', 'thé', 'thés', 'xyz'], ['E', 'T', 'E', 'H']))
-            .toEqual(['ETE', 'THE']);
-        expect(findLongestWords(['xyz'], ['A'])).toEqual([]);
+    it('classe les meilleurs mots du plus long au plus court, sans doublon ni mot non réalisable', () => {
+        expect(findBestWords(['été', 'ete', 'étéé', 'thé', 'thés', 'xyz', 'et'], ['E', 'T', 'E', 'H'], 3))
+            .toEqual(['ETE', 'THE', 'ET']);
+    });
+
+    it('termine le groupe de même longueur quand le minimum est atteint', () => {
+        expect(findBestWords(['ab', 'ac', 'bad', 'cab', 'bed'], ['A', 'B', 'C', 'D', 'E'], 2))
+            .toEqual(['BAD', 'BED', 'CAB']);
+    });
+
+    it('renvoie tous les mots réalisables quand il y en a moins que le minimum', () => {
+        expect(findBestWords(['ab', 'xyz'], ['A', 'B'])).toEqual(['AB']);
+        expect(findBestWords(['xyz'], ['A'])).toEqual([]);
+    });
+
+    it('avec le vrai dictionnaire, un tirage courant donne au moins dix mots, du plus long au plus court', () => {
+        const mots = findBestWords(DICTIONNAIRE, ['E', 'R', 'A', 'T', 'I', 'S', 'N', 'O', 'L', 'U']);
+        expect(mots.length).toBeGreaterThanOrEqual(10);
+        const longueurs = mots.map(mot => mot.length);
+        expect(longueurs).toEqual([...longueurs].sort((a, b) => b - a));
     });
 });
