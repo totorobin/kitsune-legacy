@@ -219,6 +219,17 @@ describe('écran du mot le plus long', () => {
         const longueurs = mots.map(mot => mot.length);
         expect(longueurs).toEqual([...longueurs].sort((a, b) => b - a));
         expect(element.textContent).toContain('Meilleurs mots');
+
+        // Un groupe par longueur : chaque titre annonce sa longueur et son nombre de mots, et les groupes
+        // mis bout à bout redonnent la liste complète
+        const groupes = [...element.querySelectorAll('.solution-group')];
+        const motsParGroupe = groupes.map(groupe => [...groupe.querySelectorAll('.solution-item')].map(item => item.textContent?.trim() ?? ''));
+        motsParGroupe.forEach((motsDuGroupe, index) => {
+            expect(new Set(motsDuGroupe.map(mot => mot.length)).size).toBe(1);
+            const titre = groupes[index].querySelector('h3')?.textContent?.trim();
+            expect(titre).toBe(`${motsDuGroupe[0].length} lettres (${motsDuGroupe.length})`);
+        });
+        expect(motsParGroupe.flat()).toEqual(mots);
         app.unmount();
     });
 });

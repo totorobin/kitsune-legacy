@@ -59,6 +59,16 @@ const afficherRaccourcis = !('ontouchstart' in window || navigator.maxTouchPoint
 
 const valid = computed(() => canFormWord(answer.value, letters.value) && DICTIONNAIRE_MOTS.has(normalizeWord(answer.value)));
 const solutions = computed(() => phase.value === 'finished' ? findBestWords(DICTIONNAIRE, letters.value) : []);
+// Meilleurs mots regroupés par longueur, du plus long au plus court (les mots restent triés dans chaque groupe)
+const groupesSolutions = computed(() => {
+    const groupes: {longueur: number; mots: string[]}[] = [];
+    for (const mot of solutions.value) {
+        const dernier = groupes[groupes.length - 1];
+        if (dernier?.longueur === mot.length) dernier.mots.push(mot);
+        else groupes.push({longueur: mot.length, mots: [mot]});
+    }
+    return groupes;
+});
 
 function tirerSemi(voyelle: boolean) {
     const tuile = tirerTuile(disponibles.value, voyelle);
@@ -287,8 +297,11 @@ onUnmounted(() => {
         <p v-else class="best-result"><strong>Mot non accepté :</strong> vérifiez le tirage et le dictionnaire.</p>
         <template v-if="solutions.length">
           <p><strong>Meilleurs mots</strong> (les plus longs d'abord) :</p>
-          <div class="solution-items">
-            <div v-for="mot in solutions" :key="mot" class="solution-item">{{ mot }}</div>
+          <div v-for="groupe in groupesSolutions" :key="groupe.longueur" class="solution-group">
+            <h3>{{ groupe.longueur }} lettres ({{ groupe.mots.length }})</h3>
+            <div class="solution-items">
+              <div v-for="mot in groupe.mots" :key="mot" class="solution-item">{{ mot }}</div>
+            </div>
           </div>
         </template>
         <p v-else>Aucun mot trouvé dans le dictionnaire pour ce tirage.</p>
@@ -652,6 +665,15 @@ button { cursor: pointer; min-height: 44px; touch-action: manipulation; }
 }
 
 .best-result { margin-bottom: 20px; font-size: 18px; }
+
+.solution-group { margin-bottom: 15px; }
+
+.solution-group h3 {
+  color: #FF6B00;
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+  text-align: left;
+}
 
 .solution-items { display: flex; flex-wrap: wrap; gap: 8px; }
 

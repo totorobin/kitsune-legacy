@@ -20,6 +20,9 @@
    - Le résultat n'affichait que les mots de longueur maximale (un seul mot, parfois) ; il affiche désormais au moins dix mots réalisables, du plus long au plus court, en finissant le groupe de même longueur
    - Fonction `findBestWords` (remplace `findLongestWords`) ; tests unitaires et test de l'écran sur un tirage en mode manuel
 
+4. **Meilleurs mots regroupés par longueur**
+   - Un titre par longueur, avec le nombre de mots (« 9 lettres (7) »), puis les mots de ce groupe
+
 ## 2026-12-17
 
 ### Requêtes effectuées
