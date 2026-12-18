@@ -10,21 +10,24 @@ function monter() {
     return {element, app};
 }
 
+// Libellé d'un bouton : son premier nœud texte (le raccourci clavier, s'il est affiché, est un sous-élément)
 const bouton = (element: HTMLElement, texte: string) =>
-    [...element.querySelectorAll('button')].find(button => button.textContent?.trim() === texte)!;
+    [...element.querySelectorAll('button')].find(button => button.firstChild?.textContent?.trim() === texte)!;
 
-// Alphabet du mode manuel (une case par lettre) et rangée des lettres choisies (cliquables pour retirer)
-const lettres = (element: HTMLElement) => [...element.querySelectorAll<HTMLButtonElement>('.alphabet-lettre')];
+// Alphabet du mode manuel (une tuile par lettre, compteur) et lettres choisies (cliquables pour retirer)
+const lettres = (element: HTMLElement) => [...element.querySelectorAll<HTMLButtonElement>('.tile-option')];
 const lettreBouton = (element: HTMLElement, lettre: string) =>
     lettres(element).find(button => button.querySelector('strong')?.textContent === lettre)!;
-const tirageBoutons = (element: HTMLElement) => [...element.querySelectorAll<HTMLButtonElement>('.letters button')];
+const tirageBoutons = (element: HTMLElement) => [...element.querySelectorAll<HTMLButtonElement>('.selected-tile .remove-tile')];
 
 // Tuiles cliquables pendant la manche
 const tuileCases = (element: HTMLElement) => [...element.querySelectorAll<HTMLInputElement>('.letters-tile input')];
 
-const tuiles = (element: HTMLElement) => [...element.querySelectorAll('.letters span')].map(span => span.textContent);
+// Lettres affichées : tirage (setup) ou tuiles de la manche
+const tuiles = (element: HTMLElement) => [...element.querySelectorAll('.lettre')].map(span => span.textContent);
 
-const motSaisi = (element: HTMLElement) => element.querySelector<HTMLInputElement>('#word-answer')!.value;
+// Mot en cours : zone d'expression (vide tant qu'aucune lettre n'est dans le mot)
+const motSaisi = (element: HTMLElement) => (element.querySelector('#word-answer')?.textContent ?? '').trim();
 
 async function choisirMode(element: HTMLElement, libelle: string) {
     const radio = [...element.querySelectorAll<HTMLInputElement>('input[type="radio"]')]
@@ -67,7 +70,7 @@ describe('écran du mot le plus long', () => {
         const {element, app} = monter();
         await cliquer(element, 'Commencer');
         expect(tuiles(element)).toHaveLength(10);
-        expect(element.textContent).toContain('Temps restant : 30 s');
+        expect(element.textContent).toContain('Temps restant: 30s');
         vi.advanceTimersByTime(30000);
         await nextTick();
         expect(element.textContent).toContain('Mot non accepté');
@@ -114,17 +117,18 @@ describe('écran du mot le plus long', () => {
         vi.spyOn(Math, 'random').mockReturnValue(0);
         const {element, app} = monter();
         await cliquer(element, 'Commencer');
-        expect(element.querySelector<HTMLInputElement>('#word-answer')!.readOnly).toBe(true);
+        // Seules les cases des tuiles existent : aucun champ de saisie de texte
+        expect(element.querySelectorAll('input:not([type="checkbox"])')).toHaveLength(0);
         app.unmount();
     });
 
-    it('« Effacer le mot » décoche toutes les lettres', async () => {
+    it('« Effacer » décoche toutes les lettres', async () => {
         vi.spyOn(Math, 'random').mockReturnValue(0);
         const {element, app} = monter();
         await cliquer(element, 'Commencer');
         await basculer(tuileCases(element)[0]);
         await basculer(tuileCases(element)[4]);
-        await cliquer(element, 'Effacer le mot');
+        await cliquer(element, 'Effacer');
         expect(motSaisi(element)).toBe('');
         expect(tuileCases(element).every(input => !input.checked)).toBe(true);
         app.unmount();
@@ -143,7 +147,7 @@ describe('écran du mot le plus long', () => {
         expect(tuiles(element)).toEqual(['A', 'A', 'B', 'B', 'C', 'C', 'C', 'D', 'D', 'F']);
         expect(bouton(element, 'Tirer une voyelle').disabled).toBe(true);
         await cliquer(element, 'Lancer la manche');
-        expect(element.textContent).toContain('Temps restant : 30 s');
+        expect(element.textContent).toContain('Temps restant: 30s');
         app.unmount();
     });
 
@@ -155,8 +159,8 @@ describe('écran du mot le plus long', () => {
 
         // Trois A (sept exemplaires dans le sac) puis un Z (un seul exemplaire)
         for (let clic = 0; clic < 3; clic++) await cliquerLettre(element, 'A');
-        expect(tirageBoutons(element).map(button => button.textContent?.trim())).toEqual(['A', 'A', 'A']);
-        expect(lettreBouton(element, 'A').textContent).toContain('×3');
+        expect(tuiles(element)).toEqual(['A', 'A', 'A']);
+        expect(lettreBouton(element, 'A').querySelector('.selection-count')?.textContent).toBe('3');
         await cliquerLettre(element, 'Z');
         expect(lettreBouton(element, 'Z').disabled).toBe(true);
         // Le Z épuisé ne s’ajoute plus
@@ -186,7 +190,7 @@ describe('écran du mot le plus long', () => {
         await cliquerLettre(element, 'E');
         await cliquer(element, 'Lancer la manche');
         expect(tuiles(element)).toEqual(['E', 'A', 'B', 'B', 'C', 'C', 'C', 'D', 'D', 'E']);
-        expect(element.textContent).toContain('Temps restant : 30 s');
+        expect(element.textContent).toContain('Temps restant: 30s');
         app.unmount();
     });
 
@@ -197,7 +201,7 @@ describe('écran du mot le plus long', () => {
         await cliquerLettre(element, 'A');
         await cliquer(element, 'Recommencer le tirage');
         expect(tirageBoutons(element)).toHaveLength(0);
-        expect(element.querySelector('.alphabet-compte')).toBeNull();
+        expect(element.querySelector('.selection-count')).toBeNull();
         expect(lettres(element).every(button => !button.disabled)).toBe(true);
         app.unmount();
     });
@@ -279,7 +283,7 @@ describe('écran du mot le plus long : clavier', () => {
     it('Entrée sur un bouton garde l’action du bouton : la manche ne se termine pas', async () => {
         const {element, app} = await monterEnManche();
         await touche('b');
-        await touche('Enter', {}, bouton(element, 'Effacer le mot'));
+        await touche('Enter', {}, bouton(element, 'Effacer'));
         expect(element.textContent).toContain('Temps restant');
         expect(element.textContent).not.toContain('Mot accepté');
         expect(motSaisi(element)).toBe('B');

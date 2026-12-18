@@ -1,5 +1,16 @@
 # Journal des modifications (Changelog)
 
+## 2026-12-18
+
+### Requêtes effectuées
+
+1. **Mot le plus long présenté comme le jeu des chiffres**
+   - Cartes de choix du mode, barre de temps colorée, tuiles blanches qui deviennent orange quand la lettre est utilisée, zone grise du mot et bloc « Résultat » reprennent le style des chiffres
+   - Réglage manuel : lettres en tuiles avec compteur, voyelles et consonnes séparées, lettres choisies en pastilles avec « × » pour les retirer
+   - Explications supprimées (paragraphes d'introduction, aide du clavier, description des modes) ; les raccourcis clavier sont rappelés sur les boutons quand l'appareil n'a pas d'écran tactile
+   - Mobile : mêmes marges et même largeur que les chiffres, sans marges latérales
+   - Crédit du dictionnaire (CC BY-SA 4.0) conservé dans le jeu ; les règles de filtrage restent décrites dans le README
+
 ## 2026-12-17
 
 ### Requêtes effectuées
