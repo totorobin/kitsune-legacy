@@ -39,10 +39,12 @@ const game = ref<'numbers' | 'letters'>('numbers')
   border: 2px solid var(--kitsune-orange);
   border-radius: 8px;
   background: white;
+  color: var(--kitsune-orange);
 }
 
 .game-selector button[aria-pressed="true"] {
-  background: var(--kitsune-orange-light);
+  background: var(--kitsune-orange);
+  color: white;
 }
 
 /* Styles responsifs pour mobile */
