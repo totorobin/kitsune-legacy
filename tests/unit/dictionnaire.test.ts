@@ -10,90 +10,81 @@ describe('filtre du dictionnaire du mot le plus long', () => {
 
     it('garde les noms, les adjectifs et les infinitifs, sans accent ni casse', () => {
         const mots = construireDictionnaire({
-            lemmes: {'écrire': ['verb'], 'cœur': ['noun'], 'Été': ['noun']},
-            formes: {},
+            lignes: [
+                {ortho: 'écrire', cgram: 'VER', infover: 'inf;'},
+                {ortho: 'cœur', cgram: 'NOM'},
+                {ortho: 'été', cgram: 'NOM'},
+            ],
             noms: {},
         });
         expect(mots).toEqual(['COEUR', 'ECRIRE', 'ETE']);
     });
 
-    it('écarte les formes conjuguées, mais garde les pluriels et féminins réguliers', () => {
+    it('écarte les formes conjuguées, mais garde les pluriels, les féminins et les infinitifs', () => {
         const mots = construireDictionnaire({
-            lemmes: {chanter: ['verb'], chant: ['noun'], grand: ['adjective'], tomate: ['noun'], cheval: ['noun']},
-            formes: {
-                chante: 'chanter',
-                chantes: 'chant',
-                mangeait: 'manger',
-                chants: 'chant',
-                grandes: 'grand',
-                tomates: 'tomate',
-                chevaux: 'cheval',
-            },
+            lignes: [
+                {ortho: 'chanter', cgram: 'VER', infover: 'inf;'},
+                {ortho: 'chante', cgram: 'VER', infover: 'ind:pre:1s;'},
+                {ortho: 'chantes', cgram: 'VER', infover: 'ind:pre:2s;'},
+                {ortho: 'chant', cgram: 'NOM'},
+                {ortho: 'chants', cgram: 'NOM'},
+                {ortho: 'mangeait', cgram: 'VER', infover: 'ind:imp:3s;'},
+                {ortho: 'chevaux', cgram: 'NOM'},
+                {ortho: 'grande', cgram: 'ADJ'},
+                {ortho: 'grandes', cgram: 'ADJ'},
+            ],
             noms: {},
         });
-        expect(mots).toEqual(['CHANT', 'CHANTER', 'CHANTS', 'CHEVAL', 'CHEVAUX', 'GRAND', 'GRANDES', 'TOMATE', 'TOMATES']);
-    });
-
-    it('accepte le féminin et le pluriel féminin d’un nom ou d’un adjectif, même rattachés au masculin', () => {
-        const mots = construireDictionnaire({
-            lemmes: {renard: ['noun'], renarde: ['noun'], actuel: ['adjective']},
-            formes: {renarde: 'renard', renardes: 'renard', actuelle: 'actuel', actuelles: 'actuel'},
-            noms: {},
-        });
-        expect(mots).toEqual(['ACTUEL', 'ACTUELLE', 'ACTUELLES', 'RENARD', 'RENARDE', 'RENARDES']);
-    });
-
-    it('écarte le féminin et le pluriel féminin d’une forme verbale', () => {
-        const mots = construireDictionnaire({
-            lemmes: {chanter: ['verb'], chant: ['noun']},
-            formes: {chante: 'chanter', chantes: 'chant'},
-            noms: {},
-        });
-        expect(mots).toEqual(['CHANT', 'CHANTER']);
-    });
-
-    it('accepte les pluriels irréguliers de quelques noms', () => {
-        const mots = construireDictionnaire({
-            lemmes: {ciel: ['noun'], monsieur: ['noun']},
-            formes: {},
-            noms: {},
-        });
-        expect(mots).toEqual(['CIEL', 'CIEUX', 'MESSIEURS', 'MONSIEUR']);
+        expect(mots).toEqual(['CHANT', 'CHANTER', 'CHANTS', 'CHEVAUX', 'GRANDE', 'GRANDES']);
     });
 
     it('accepte les participes passés et présents des verbes, sans accent', () => {
         const mots = construireDictionnaire({
-            lemmes: {manger: ['verb']},
-            formes: {mangé: 'manger', mangée: 'manger', mangeant: 'manger', mangeait: 'manger'},
+            lignes: [
+                {ortho: 'manger', cgram: 'VER', infover: 'inf;'},
+                {ortho: 'mangé', cgram: 'VER', infover: 'par:pas:m:s;'},
+                {ortho: 'mangée', cgram: 'VER', infover: 'par:pas:f:s;'},
+                {ortho: 'mangeant', cgram: 'VER', infover: 'par:pre;'},
+                {ortho: 'mangeait', cgram: 'VER', infover: 'ind:imp:3s;'},
+            ],
             noms: {},
         });
         expect(mots).toEqual(['MANGE', 'MANGEANT', 'MANGEE', 'MANGER']);
     });
 
-    it('écarte les noms propres, sauf les mots qui existent aussi comme nom commun', () => {
+    it('garde une forme qui est aussi un infinitif, même si Lexique liste d’autres lectures', () => {
         const mots = construireDictionnaire({
-            lemmes: {abeille: ['noun'], pari: ['noun']},
-            formes: {paris: 'pari'},
-            noms: {abeille: 's', paris: 'pxsc'},
+            lignes: [{ortho: 'abandonner', cgram: 'VER', infover: 'ind:pre:2p;inf;'}],
+            noms: {},
         });
-        expect(mots).toContain('ABEILLE');
-        expect(mots).not.toContain('PARIS');
+        expect(mots).toEqual(['ABANDONNER']);
     });
 
-    it('écarte les sigles, symboles et mots composés, et ne garde que 2 à 10 lettres', () => {
+    it('écarte les noms propres, sauf les mots qui ont aussi une autre lecture', () => {
         const mots = construireDictionnaire({
-            lemmes: {
-                a: ['noun'],
-                ab: ['noun'],
-                anticonstitutionnellement: ['adverb'],
-                'porte-plume': ['noun'],
-                "aujourd'hui": ['adverb'],
-                'arc en ciel': ['noun'],
-                kg: ['symbol'],
-                sos: ['abbreviation'],
-                bonjour: ['interjection'],
-            },
-            formes: {},
+            lignes: [
+                {ortho: 'abeille', cgram: 'NOM'},
+                {ortho: 'paris', cgram: 'NOM'},
+                {ortho: 'rose', cgram: 'NOM'},
+                {ortho: 'rose', cgram: 'ADJ'},
+            ],
+            noms: {paris: 'pxsc', rose: 'p'},
+        });
+        expect(mots).toEqual(['ABEILLE', 'ROSE']);
+    });
+
+    it('écarte les symboles, les catégories vides, les mots composés, et ne garde que 2 à 10 lettres', () => {
+        const mots = construireDictionnaire({
+            lignes: [
+                {ortho: 'a', cgram: 'NOM'},
+                {ortho: 'ab', cgram: 'NOM'},
+                {ortho: 'anticonstitutionnellement', cgram: 'ADV'},
+                {ortho: 'porte-plume', cgram: 'NOM'},
+                {ortho: "aujourd'hui", cgram: 'ADV'},
+                {ortho: 'arc en ciel', cgram: 'NOM'},
+                {ortho: 'kg', cgram: '='},
+                {ortho: 'bonjour', cgram: 'ONO'},
+            ],
             noms: {},
         });
         expect(mots).toEqual(['AB', 'BONJOUR']);
@@ -106,13 +97,18 @@ describe('liste de mots intégrée au jeu', () => {
         expect(DICTIONNAIRE_MOTS.size).toBe(DICTIONNAIRE.length);
     });
 
-    it('accepte les mots courants et refuse les formes conjuguées et les noms propres', () => {
+    it('accepte les mots courants, y compris les formes fléchies et les infinitifs', () => {
         expect(DICTIONNAIRE_MOTS.has('ECRIRE')).toBe(true);
+        expect(DICTIONNAIRE_MOTS.has('ABOMINER')).toBe(true);
         expect(DICTIONNAIRE_MOTS.has('TOMATES')).toBe(true);
         expect(DICTIONNAIRE_MOTS.has('RENARDES')).toBe(true);
         expect(DICTIONNAIRE_MOTS.has('ACTUELLE')).toBe(true);
         expect(DICTIONNAIRE_MOTS.has('CIEUX')).toBe(true);
+    });
+
+    it('refuse les formes conjuguées, les noms propres et les sigles', () => {
         expect(DICTIONNAIRE_MOTS.has('SONT')).toBe(false);
         expect(DICTIONNAIRE_MOTS.has('PARIS')).toBe(false);
+        expect(DICTIONNAIRE_MOTS.has('MR')).toBe(false);
     });
 });

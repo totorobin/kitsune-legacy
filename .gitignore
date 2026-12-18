@@ -25,3 +25,4 @@ dist-ssr
 /dist/
 /dev-dist/
 /.pnpm-store/
+/dictionnaire-source/

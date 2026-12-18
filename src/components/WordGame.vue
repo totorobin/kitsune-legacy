@@ -310,7 +310,7 @@ onUnmounted(() => {
       <button v-if="phase === 'finished'" type="button" class="start-game-btn" @click="nouvellePartie">Nouvelle partie</button>
     </div>
 
-    <p class="dictionary-note">Dictionnaire : lexique libre @langle/fr (Wiktionnaire, CC BY-SA 4.0).</p>
+    <p class="dictionary-note">Dictionnaire : Lexique 3 (CC BY-SA 4.0) ; noms propres : @langle/fr (Wiktionnaire, CC BY-SA 4.0).</p>
   </section>
 </template>
 

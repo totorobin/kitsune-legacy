@@ -23,6 +23,12 @@
 4. **Meilleurs mots regroupés par longueur**
    - Un titre par longueur, avec le nombre de mots (« 9 lettres (7) »), puis les mots de ce groupe
 
+5. **Dictionnaire généré à partir de Lexique 3**
+   - Source : Lexique 3 (CC BY-SA 4.0) au lieu de @langle/fr ; les noms propres restent identifiés par la liste de @langle/fr, car Lexique 3 ne les marque pas
+   - Les formes conjuguées sont écartées d'après leur mode verbal ; les infinitifs et les participes sont gardés, y compris lorsqu'une forme a aussi une lecture conjuguée (« abandonner »)
+   - Liste régénérée : 59 809 mots (54 869 auparavant) ; 16 480 mots nouveaux (infinitifs et participes, comme « abominer ») et 11 540 mots du Wiktionnaire absents de Lexique 3 (rares ou récents, comme « autonomies »), qui ne sont plus acceptés
+   - Le fichier `Lexique383.tsv` n'est pas versionné : il se place dans `dictionnaire-source/`
+
 ## 2026-12-17
 
 ### Requêtes effectuées
