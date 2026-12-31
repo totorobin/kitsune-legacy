@@ -19,3 +19,7 @@ npm run build
 ```
 
 Ce dossier est autonome et peut être placé dans son propre dépôt Git.
+
+## Publication
+
+Le workflow GitHub Actions publie automatiquement l'application sur GitHub Pages lors d'un envoi sur `main`. Dans les paramètres du dépôt, sous **Pages**, la source de publication doit être **GitHub Actions**.
